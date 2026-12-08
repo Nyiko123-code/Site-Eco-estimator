@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteEco Suite ZA — Case Study | Nyiko Mkhari</title>
+<meta name="description" content="A browser-based eco-estimator for South African construction: concrete mix carbon, rebar and mesh take-off, supplier comparison, quotations and construction weather.">
+<style>
+:root{--g:#1b7a43;--gd:#125c31;--ink:#1c2733;--mut:#5c6b7a;--line:#dbe3ea;--bg:#f4f7f5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+.hero{background:linear-gradient(135deg,#125c31,#1b7a43);color:#fff;padding:64px 24px;text-align:center}
+.hero h1{font-size:2.1rem;margin-bottom:8px}.hero p{max-width:720px;margin:0 auto 22px;opacity:.92}
+.btn{display:inline-block;background:#fff;color:var(--gd);padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:600;margin:4px}
+.btn.o{background:transparent;color:#fff;border:1px solid #fff}
+section{max-width:960px;margin:0 auto;padding:36px 20px}
+h2{color:var(--gd);margin-bottom:12px;font-size:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{font-size:1rem;color:var(--gd);margin-bottom:6px}
+.card p,.card li{font-size:.9rem;color:#33424f}
+ul{padding-left:18px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:.88rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{background:#eef4f0;color:var(--gd)}
+.tag{display:inline-block;background:#e4f4ea;color:var(--gd);border-radius:12px;padding:2px 10px;font-size:.78rem;margin:2px}
+.note{background:#fdf3e3;border-left:4px solid #c47f17;padding:10px 14px;border-radius:4px;font-size:.86rem}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:30px}
+</style>
+</head>
+<body>
+<div class="hero">
+ <h1>SiteEco Suite ZA</h1>
+ <p>A browser-based estimating tool for South African construction teams. It links concrete mix carbon, reinforcement take-off, supplier comparison, client quotations and pour-day weather in one workflow.</p>
+ <a class="btn" href="app/index.html">Launch live demo</a>
+ <a class="btn o" href="https://github.com/Nyiko123-code/Site-Eco-estimator">View source</a>
+</div>
+
+<section>
+ <h2>The problem</h2>
+ <p>Site teams estimate concrete, steel and formwork in spreadsheets, price materials by phoning suppliers, and rarely see the carbon cost of a mix choice before ordering. I built one tool that carries a pour from mix design to quantities, prices, carbon and a client-ready quotation.</p>
+</section>
+
+<section>
+ <h2>What it does</h2>
+ <div class="grid">
+  <div class="card"><h3>1 · On-site Eco-Estimator</h3><ul><li>Slabs, beams, columns, footings, walls</li><li>Concrete, rebar, mesh and formwork quantities</li><li>Bar bending schedule with stock-length offcuts</li><li>Embodied carbon per item, with selectable steel route</li></ul></div>
+  <div class="card"><h3>2 · EcoMix Tweak</h3><ul><li>Live sliders for binder, fly ash, GGBS and w/b</li><li>Strength, cost and CO₂e per m³ against a CEM I baseline</li><li>Warnings for replacement limits</li></ul></div>
+  <div class="card"><h3>3 · Supply Marketplace</h3><ul><li>Filter by category, eco rating and lead time</li><li>Compare links to major SA hardware retailers</li><li>Pluggable live-price API adapter</li><li>RFQ draft generator</li></ul></div>
+  <div class="card"><h3>4 · Quotation</h3><ul><li>Editable lines, markup, contingency and VAT</li><li>Excel export and print-to-PDF</li></ul></div>
+  <div class="card"><h3>5 · Construction Weather</h3><ul><li>Live Open-Meteo forecast for a selected city</li><li>Pour-suitability by day and best 6-hour window</li><li>Rain, heat, cold and wind advisories</li></ul></div>
+  <div class="card"><h3>Nationwide setup</h3><ul><li>All 9 provinces, cities and suburbs</li><li>Location drives weather and the quotation address</li></ul></div>
+ </div>
+</section>
+
+<section>
+ <h2>Engineering approach</h2>
+ <table>
+  <tr><th>Topic</th><th>Method</th></tr>
+  <tr><td>Bar mass</td><td>0.00617·d² kg/m</td></tr>
+  <tr><td>Bar take-off</td><td>Count from spacing and cover; laps for bars longer than stock; ordered mass from stock bars so offcuts are visible</td></tr>
+  <tr><td>Mesh</td><td>SANS 1024 Ref; sheet 6 × 2.4 m; mass = Ref ÷ 100 kg/m²</td></tr>
+  <tr><td>Mix strength</td><td>Bolomey-type f₂₈ = 22(C<sub>eff</sub>/W − 0.5) with SCM efficiency factors; indicative only</td></tr>
+  <tr><td>Carbon</td><td>Cradle-to-gate A1–A3 for constituents, plus haulage and steel route factors</td></tr>
+ </table>
+ <h2 style="margin-top:22px">Tech</h2>
+ <span class="tag">Vanilla JavaScript</span><span class="tag">HTML/CSS</span><span class="tag">localStorage</span><span class="tag">Open-Meteo API</span><span class="tag">GitHub Pages</span><span class="tag">No build step</span>
+</section>
+
+<section>
+ <h2>Honest limitations</h2>
+ <p class="note">Marketplace prices are sample data, not live quotes. Reinforcement is a take-off aid with simplified hooks and bends; final quantities come from the engineer's drawings and bar schedule. Strength predictions must be confirmed by trial mixes and cube tests.</p>
+</section>
+
+<section>
+ <h2>About the author</h2>
+ <p>Nyiko Mkhari is a civil engineering student (B.Eng.Tech, Tshwane University of Technology) in Gauteng, with training in structural analysis, BIM and AutoCAD, and an interest in construction project management.</p>
+ <p style="margin-top:8px"><a href="https://www.linkedin.com/in/nyiko-mkhari-b30926265">LinkedIn</a> · <a href="https://github.com/Nyiko123-code">GitHub</a></p>
+</section>
+<footer>© 2026 Nyiko Mkhari · MIT licence</footer>
+</body>
+</html>

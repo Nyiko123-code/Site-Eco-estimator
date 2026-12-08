@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteEco Suite ZA v3 — Eco-Estimator · Rebar · EcoMix · Marketplace · Quotation · Weather</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+<h1>SiteEco Suite ZA <span class="tag" style="background:#ffffff33;color:#fff">v3 · rebar options</span></h1>
+<p>Eco-estimator with rebar/mesh/formwork · EcoMix tweak · Marketplace with live-price layer · Quotation (Excel/PDF) · Construction weather — nationwide South Africa</p>
+</header>
+<nav>
+<button class="on" data-t="est">1 · Estimator</button>
+<button data-t="mix">2 · EcoMix</button>
+<button data-t="mkt">3 · Marketplace <span id="cartCount" class="tag"></span></button>
+<button data-t="quo">4 · Quotation</button>
+<button data-t="wth">5 · Weather</button>
+</nav>
+<div id="locbar">
+<div><label>Province</label><select id="lProv"></select></div>
+<div><label>City / metro</label><select id="lCity"></select></div>
+<div><label>Suburb</label><select id="lSub"></select></div>
+<span id="wxChip">⛅ weather: select a city</span>
+</div>
+<main>
+
+<!-- ============ TAB 1 : ESTIMATOR ============ -->
+<section id="est" class="tab on">
+<div class="grid g2">
+ <div class="card">
+  <h3>Add element / pour</h3>
+  <label>Element type</label><select id="eType" onchange="drawDims()"></select>
+  <div id="dims"></div>
+  <label>Quantity of identical elements</label><input id="eQty" type="number" value="1" min="1" step="1">
+  <label>Concrete waste / overbreak (%)</label><input id="eWaste" type="number" value="5" min="0" step="0.5">
+  <label>Concrete mix</label><select id="eMix"></select>
+  <label>One-way delivery distance from plant (km)</label><input id="eKm" type="number" value="25" min="0" step="1">
+
+  <h3 style="margin-top:14px">Reinforcement options</h3>
+  <div class="chk"><input type="checkbox" id="rbOn" checked onchange="drawRb()"><span>Include reinforcement</span></div>
+  <div id="rbWrap">
+   <label>Reinforcement method</label>
+   <select id="rbMethod" onchange="drawRb()">
+    <option value="layout">Bar layout (diameter, spacing / count) → bar schedule</option>
+    <option value="mesh">Welded mesh (SANS 1024 Ref)</option>
+    <option value="ratio">Quick ratio (kg/m³)</option>
+   </select>
+   <div class="rbbox" id="rbFields"></div>
+   <div class="rbbox">
+    <div class="sub">Material, pricing & carbon</div>
+    <div class="grid g2">
+     <div><label>Stock bar length (m)</label><select id="rbStock"><option>6</option><option>9</option><option selected>12</option></select></div>
+     <div><label>Cover (mm)</label><input id="rbCover" type="number" value="40" min="15" step="5"></div>
+     <div><label>Lap length (× bar dia)</label><input id="rbLapF" type="number" value="40" min="20" step="5"></div>
+     <div><label>Mesh lap/off-cut allowance (%)</label><input id="rbMeshAllow" type="number" value="10" min="0" step="1"></div>
+     <div><label>Y (450 MPa) price R/kg</label><input id="pY" type="number" value="15.5" step="0.5"></div>
+     <div><label>R (250 MPa) price R/kg</label><input id="pR" type="number" value="16.5" step="0.5"></div>
+     <div><label>Premium bars ≤ 10 mm (R/kg)</label><input id="pPrem" type="number" value="1.0" step="0.25"></div>
+     <div><label>Mesh price R/kg</label><input id="pMesh" type="number" value="17.0" step="0.5"></div>
+    </div>
+    <label>Steel production route (carbon factor)</label><select id="rbRoute"></select>
+   </div>
+  </div>
+
+  <div class="chk"><input type="checkbox" id="fwOn" checked><span>Include formwork</span></div>
+  <label>Formwork rate (R/m² contact area)</label><input id="eFw" type="number" value="250" min="0" step="10">
+  <button class="btn" onclick="addItem()">Add to estimate</button>
+ </div>
+ <div class="card">
+  <h3>Latest item result</h3>
+  <div id="estOut" class="kpi"><div><b>—</b><span>add an item</span></div></div>
+  <div id="estMat"></div>
+  <h3 style="margin-top:14px">Bar bending schedule — latest item</h3>
+  <div id="bbsOut"><span class="tag">no bars yet</span></div>
+  <div class="warn" id="rbNote"></div>
+ </div>
+</div>
+<div class="card">
+ <h3>Estimate schedule</h3>
+ <table id="sched"><thead><tr><th>Item</th><th>Mix</th><th>Vol (m³)</th><th>Rebar ordered (kg)</th><th>FW (m²)</th><th>Cost (R)</th><th>CO₂e (kg)</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+ <h3 style="margin-top:14px">Reinforcement summary (all items)</h3>
+ <table id="rbSum"><thead><tr><th>Type / size</th><th>Net (kg)</th><th>Ordered (kg)</th><th>Stock bars / sheets</th><th>Cost (R)</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+ <button class="btn ghost" onclick="csvSchedule()">Schedule CSV</button>
+ <button class="btn ghost" onclick="csvBBS()">Bar bending schedule CSV</button>
+ <button class="btn" onclick="pushToCart()">Push quantities → Marketplace cart</button>
+ <button class="btn ghost" onclick="buildQuote();switchTab('quo')">Send to Quotation →</button>
+</div>
+</section>
+
+<!-- ============ TAB 2 : ECOMIX ============ -->
+<section id="mix" class="tab">
+<div class="grid g2">
+ <div class="card">
+  <h3>Mix inputs (per m³)</h3>
+  <div id="sliders"></div>
+  <label>Target 28-day characteristic strength (MPa)</label>
+  <input id="mTarget" type="number" value="30" min="10" max="60" oninput="calcMix()">
+  <button class="btn" onclick="useMix()">Use this mix in the Estimator</button>
+ </div>
+ <div class="card">
+  <h3>Predicted performance</h3>
+  <div id="mixKpi" class="kpi"></div>
+  <h3 style="margin-top:14px">CO₂e vs 100% CEM I baseline</h3>
+  <div id="mixBars"></div>
+  <div id="mixMsg"></div>
+  <div id="mixTable"></div>
+  <details><summary><b>Assumptions & carbon factors</b> (click to expand)</summary>
+   <p style="margin-top:6px">Concrete constituents, cradle-to-gate A1–A3 (kgCO₂e/kg): CEM I 0.840; GGBS 0.075; fly ash 0.022; sand 0.005; stone 0.006; water 0.0002; superplasticizer 1.20 (MPA / ICE-type data).</p>
+   <p>Strength estimate: f₂₈ = 22·(C<sub>eff</sub>/W − 0.5), k(FA)=0.3, k(GGBS)=0.7. Indicative only — verify with trial mixes and cube tests per SANS 5860/5862.</p>
+   <p>Typical practical limits: fly ash ≤35%; GGBS ≤70–75%. Prices are editable Gauteng-indicative defaults, not quotes.</p>
+  </details>
+ </div>
+</div>
+</section>
+
+<!-- ============ TAB 3 : MARKETPLACE ============ -->
+<section id="mkt" class="tab">
+<div class="card">
+ <h3>Filter listings <span class="tag">BASE PRICES ARE INDICATIVE — use Compare / live layer for current figures</span></h3>
+ <div class="filters">
+  <div><label>Category</label><select id="fCat" onchange="drawListings()"><option value="">All</option><option>Ready-mix</option><option>Cement & binders</option><option>Aggregates</option><option>Admixtures</option><option>Steel & rebar</option><option>Formwork & plant</option></select></div>
+  <div><label>Min eco rating</label><select id="fEco" onchange="drawListings()"><option value="0">Any</option><option value="3">3+</option><option value="4">4+</option><option value="5">5 only</option></select></div>
+  <div><label>Search</label><input id="fQ" oninput="drawListings()" placeholder="e.g. GGBS, mesh 245, Midrand…"></div>
+  <div><label>Sort</label><select id="fSort" onchange="drawListings()"><option value="price">Price ↑</option><option value="eco">Eco rating ↓</option><option value="lead">Lead time ↑</option></select></div>
+ </div>
+ <details><summary><b>Live supplier-price API integration</b> (configure)</summary>
+  <p style="margin-top:6px">SA hardware retailers do not offer free public price APIs. Point the adapter at your own endpoint returning <code>{"price": 1234.50}</code> for <code>?sku=&lt;id&gt;</code>. Until then use the per-row Compare links (live search on each retailer) or the clearly-labelled simulation toggle.</p>
+  <label>API endpoint URL</label><input id="apiUrl" placeholder="https://your-server.co.za/api/price">
+  <label>API key (sent as Bearer token)</label><input id="apiKey" placeholder="••••••">
+  <div class="chk"><input type="checkbox" id="apiSim"><span>SIMULATION mode — jitter indicative prices ±4% (not real prices)</span></div>
+  <button class="btn small" onclick="refreshLive()">Refresh live prices</button> <span id="apiMsg" class="tag"></span>
+ </details>
+</div>
+<div class="card">
+ <h3>Listings</h3>
+ <table id="listings"><thead><tr><th>Supplier</th><th>Product</th><th>Area</th><th>Unit</th><th>Price (R)</th><th>Eco</th><th>Lead (d)</th><th>Qty</th><th></th><th>Compare</th></tr></thead><tbody></tbody></table>
+ <div id="cmpBox" style="margin-top:10px"></div>
+</div>
+<div class="card">
+ <h3>Cart & RFQ</h3>
+ <table id="cart"><thead><tr><th>Supplier</th><th>Product</th><th>Qty</th><th>Unit</th><th>Total (R)</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+ <button class="btn" onclick="makeRFQ()">Generate RFQ draft</button>
+ <button class="btn ghost" onclick="clearCart()">Clear cart</button>
+ <button class="btn ghost" onclick="buildQuote();switchTab('quo')">Send to Quotation →</button>
+</div>
+</section>
+
+<!-- ============ TAB 4 : QUOTATION ============ -->
+<section id="quo" class="tab">
+<div class="card">
+ <h3>Client & project details</h3>
+ <div class="grid g2">
+  <div>
+   <label>Client name</label><input id="qClient" placeholder="e.g. Mr T. Baloyi">
+   <label>Client company</label><input id="qCompany" placeholder="optional">
+   <label>Project / description</label><input id="qProj" placeholder="e.g. Double-storey extension — concrete works">
+  </div>
+  <div>
+   <label>Site address (auto-filled from location bar)</label><input id="qAddr">
+   <label>Markup / margin (%)</label><input id="qMark" type="number" value="15" min="0" oninput="drawQuote()">
+   <label>Contingency (%)</label><input id="qCont" type="number" value="7.5" min="0" step="0.5" oninput="drawQuote()">
+   <div class="chk"><input type="checkbox" id="qVat" checked onchange="drawQuote()"><span>Add VAT at 15%</span></div>
+  </div>
+ </div>
+ <button class="btn" onclick="buildQuote()">Build / refresh from Estimate + Cart</button>
+ <span style="font-size:.75rem;color:var(--mut)"> Lines below are fully editable.</span>
+</div>
+<div class="card">
+ <h3>Quotation lines</h3>
+ <table id="qt"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Rate (R)</th><th>Amount (R)</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+ <div class="filters" style="margin-top:10px">
+  <div><label>Manual line — description</label><input id="mlD" placeholder="e.g. Site establishment"></div>
+  <div><label>Qty</label><input id="mlQ" type="number" value="1"></div>
+  <div><label>Unit</label><input id="mlU" value="sum"></div>
+  <div><label>Rate (R)</label><input id="mlR" type="number" value="0"></div>
+  <div><button class="btn small" onclick="addManualLine()">Add line</button></div>
+ </div>
+ <button class="btn" onclick="exportXls()">Download Excel (.xls)</button>
+ <button class="btn ghost" onclick="printQuote()">Print / Save as PDF</button>
+</div>
+</section>
+
+<!-- ============ TAB 5 : WEATHER ============ -->
+<section id="wth" class="tab">
+<div class="card">
+ <h3>Construction weather — <span id="wLoc">select a city in the location bar</span></h3>
+ <p style="font-size:.75rem;color:var(--mut)">Live data: Open-Meteo API (free, no key). Advisory logic flags concrete-pour, curing and lifting risks.</p>
+ <div id="wNow" class="kpi"></div>
+ <div id="wAdv" style="margin-top:10px"></div>
+</div>
+<div class="card">
+ <h3>7-day outlook & pour suitability</h3>
+ <div id="w7" class="wx7"></div>
+ <div id="wWin" style="margin-top:10px"></div>
+</div>
+</section>
+</main>
+
+<dialog id="rfqDlg"><div class="inner">
+<h3 style="color:var(--gd)">Request-for-quotation draft</h3>
+<textarea id="rfqTxt" readonly></textarea>
+<button class="btn" onclick="dlRFQ()">Download .txt</button>
+<button class="btn ghost" onclick="document.getElementById('rfqDlg').close()">Close</button>
+</div></dialog>
+<div id="qprint"></div>
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
